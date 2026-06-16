@@ -1,10 +1,16 @@
-// import React from 'react'
+﻿// import React from 'react'
 
 import {useGSAP} from "@gsap/react";
 import { SplitText, gsap  } from "gsap/all";
+import {useRef} from "react";
+import { useMediaQuery } from "react-responsive"
 
 
 const Hero = () => {
+
+    const videoRef = useRef(null);
+
+    const isMobile = useMediaQuery({maxWidth:767} );
 
     useGSAP(() => {
         const heroSplit = new SplitText(
@@ -42,27 +48,49 @@ const Hero = () => {
         const tl = gsap.timeline({
             scrollTrigger: {
                 trigger: "#hero",
-                start: 'top top',
+                start: 'bottom bottom',
                 end: 'bottom top',
                 scrub: true,
             }
         })
 
         tl.to('.right-leaf', {
-            y: 250,
-            ease: "bounce.In",
+            y: 50,
+            ease: "expo.in",
             // duration: 1,
         })
         tl.to('.left-leaf', {
-            y: -250,
-            ease: "bounce.In",
+            y: -50,
+            ease: "expo.out",
             // duration: 1,
         })
 
+        gsap.fromTo('.video', {scale: 1.1}, {scale: 0.2})
+
+        const startValue = isMobile ? "top 50%" : "center 60%";
+        const endValue = isMobile ? "top 120%" : "bottom top";
+
+        // animation for the video
+        const timeline = gsap.timeline({
+            scrollTrigger: {
+                trigger: ".video",
+                start: startValue,
+                end: endValue,
+                scrub: true,
+                pin: true
+            }
+        })
+
+        videoRef.current.onloadedmetadata = () => {
+            timeline.to(videoRef.current, {
+                currentTime: videoRef.current.duration
+            })
+        }
 
 
 
-    }, [])
+
+    }, [isMobile])
 
     return (
 
@@ -103,6 +131,18 @@ const Hero = () => {
                 </div>
 
             </section>
+
+
+
+            <div className="video absolute inset-0">
+                <video src="/videos/input.mp4"
+                       ref={videoRef}
+                       muted
+                       preload="auto"
+                       playsInline
+                       // autoPlay
+                />
+            </div>
         </>
     )
 }

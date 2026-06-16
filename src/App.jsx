@@ -11,9 +11,7 @@ const App = () => {
         <main>
             <NavBar />
             <Hero />
-            <div  style={{ height: "100vh" }}>
-                hi
-            </div>
+
         </main>
     )
 }
